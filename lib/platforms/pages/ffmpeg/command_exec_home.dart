@@ -1,0 +1,175 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:ffmpeg_bin/ffmpeg_bin.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:media_editor/core/models/ffcommand.dart';
+import 'package:media_editor/ui/dialog/error_alert_dialog.dart';
+
+class CommandExecHome extends StatefulWidget {
+  const new({super.key, required this.commands});
+  final List<FFCommand> commands;
+
+  @override
+  State<CommandExecHome> createState() => _CommandExecHomeState();
+}
+
+class _CommandExecHomeState extends State<CommandExecHome> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _exec());
+  }
+
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    if (_processId != -1) {
+      FFmpegBin.instance.killPid(_processId);
+    }
+    _controller.dispose();
+    _resultStream.close();
+    _loadingStream.close();
+    _jumpScrollendTimer?.cancel();
+    super.dispose();
+  }
+
+  final _result = <String>[];
+  final _resultStream = StreamController<List<String>>.broadcast();
+
+  int _processId = -1;
+  bool _isLoading = false;
+  final _loadingStream = StreamController<bool>.broadcast();
+
+  Future<void> _exec() async {
+    _processId = -1;
+    _result.clear();
+    _isLoading = true;
+    _loadingStream.add(_isLoading);
+
+    final args = widget.commands.expand((e) => e.args).toList();
+    _result.add(args.join(' '));
+    _resultStream.add(_result);
+
+    final res = await FFmpegBin.instance.ffmpeg.start(args);
+
+    res.onResult(
+      onErr: (err) {
+        if (!mounted) return;
+        showErrorDialog(context, err);
+      },
+      onOk: (val) async {
+        _processId = val.pid;
+        val.stdout.transform(utf8.decoder).listen((str) {
+          _result.add(str);
+          _resultStream.add(_result);
+          _jumpScrollend();
+        });
+        val.stderr.transform(utf8.decoder).listen((str) {
+          _result.add(str);
+          _resultStream.add(_result);
+          _jumpScrollend();
+        });
+
+        final exitCode = await val.exitCode;
+        if (!mounted) return;
+        _result.add('exitCode: $exitCode');
+        _result.add(args.join(' '));
+        _resultStream.add(_result);
+        _isLoading = false;
+        _loadingStream.add(_isLoading);
+        _jumpScrollend(force: true);
+      },
+    );
+  }
+
+  Timer? _jumpScrollendTimer;
+
+  bool _isNearBottom() {
+    if (!_controller.hasClients) return true;
+    final pos = _controller.position;
+    return (pos.maxScrollExtent - pos.pixels) <= 120;
+  }
+
+  void _jumpScrollend({bool force = false}) {
+    _jumpScrollendTimer?.cancel();
+
+    if (!force && !_isNearBottom()) return;
+
+    _jumpScrollendTimer = Timer(const Duration(milliseconds: 80), () {
+      if (!mounted || !_controller.hasClients) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_controller.hasClients) return;
+        final maxExtent = _controller.position.maxScrollExtent;
+        if (maxExtent > 0) {
+          _controller.jumpTo(maxExtent);
+        }
+      });
+    });
+  }
+
+  void _reload() async {
+    if (_processId != -1) {
+      FFmpegBin.instance.killPid(_processId);
+    }
+    _exec();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: CustomScrollView(
+        controller: _controller,
+        slivers: [
+          _appbar(),
+          SliverPadding(
+            padding: .symmetric(vertical: 10, horizontal: 12),
+            sliver: _listWidget(),
+          ),
+          SliverToBoxAdapter(child: SizedBox(height: 50)),
+        ],
+      ),
+    );
+  }
+
+  SliverAppBar _appbar() {
+    return SliverAppBar(
+      snap: true,
+      floating: true,
+      pinned: false,
+      title: Text('Commands Exec'),
+      actions: [
+        StreamBuilder(
+          stream: _loadingStream.stream,
+          builder: (context, asyncSnapshot) {
+            return IconButton.filledTonal(
+              onPressed: _isLoading ? null : _reload,
+              icon: Icon(Icons.replay_outlined),
+            );
+          },
+        ),
+        SizedBox(width: 10),
+      ],
+    );
+  }
+
+  Widget _listWidget() {
+    return StreamBuilder(
+      stream: _resultStream.stream,
+      builder: (context, asyncSnapshot) {
+        if (_result.isEmpty) {
+          return SliverFillRemaining(child: Center(child: Text('List Empty!')));
+        }
+        return SliverList.builder(
+          itemCount: _result.length,
+          itemBuilder: (context, index) => _listItem(_result[index]),
+        );
+      },
+    );
+  }
+
+  Widget _listItem(String item) {
+    return SelectableText(item);
+  }
+}

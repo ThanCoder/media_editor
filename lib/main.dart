@@ -14,13 +14,8 @@ void main() async {
   await AppUtil.instance.init();
 
   if (Platform.isLinux) {
-    await ThanPkgLinux.getInstance.window.setWindowSize(
-      width: 400,
-      height: 600,
-    );
-    await ThanPkgLinux.getInstance.window.setWindowTitle(
-      AppUtil.instance.appName,
-    );
+    await ThanPkgLinux.instance.window.setWindowSize(width: 400, height: 500);
+    await ThanPkgLinux.instance.window.setWindowTitle(AppUtil.instance.appName);
   }
 
   runApp(const PlatformApp());
