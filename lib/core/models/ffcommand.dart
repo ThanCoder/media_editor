@@ -1,45 +1,66 @@
 import 'package:material_ui/material_ui.dart';
 
-enum FFCommandType {
-  input,
-  output,
-  info;
+part 'i_ffcommand.dart';
 
-  Color get color => switch (this) {
-    FFCommandType.input => Colors.green,
-    FFCommandType.output => Colors.blue,
-    FFCommandType.info => Colors.teal,
-  };
-}
-
-class FFCommand {
-  const FFCommand({
-    required this.title,
-    this.desc = '',
-    required this.args,
-    required this.type,
-    this.source = '',
+class InputFFCommand extends IFFCommand {
+  new({
+    required super.title,
+    required super.arg,
+    required super.desc,
+    required super.source,
   });
 
-  final String title;
-  final String desc;
-  final List<String> args;
-  final String source;
-  final FFCommandType type;
+  @override
+  List<String> get toArgs => ['-i', source];
 
-  FFCommand copyWith({
-    String? title,
-    String? desc,
-    List<String>? args,
-    String? source,
-    FFCommandType? type,
-  }) {
-    return FFCommand(
-      title: title ?? this.title,
-      desc: desc ?? this.desc,
-      args: args ?? this.args,
-      source: source ?? this.source,
-      type: type ?? this.type,
-    );
-  }
+  @override
+  Color get color => Colors.teal;
+}
+
+class OutputFFCommand extends IFFCommand {
+  new({
+    required super.title,
+    required super.arg,
+    required super.desc,
+    required super.source,
+  });
+
+  @override
+  List<String> get toArgs => ['-y', arg];
+
+  @override
+  Color get color => Colors.blue;
+}
+
+class CustomFFCommand extends IFFCommand {
+  new({
+    required super.title,
+    required super.arg,
+    required super.desc,
+    required super.source,
+  });
+
+  @override
+  List<String> get toArgs => [arg];
+
+  @override
+  Color get color => Colors.indigo;
+}
+
+class CustomFFCommands extends IFFCommand {
+  final List<String> args;
+
+  new({
+    required super.title,
+    required super.arg,
+    required super.desc,
+    required super.source,
+    required this.args,
+  });
+
+  @override
+  List<String> get toArgs => args;
+
+  @override
+  Color get color => Colors.indigo;
 }

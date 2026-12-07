@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../build_context_x.dart';
 
 Future<String?> showPromptAlertDialog(
@@ -13,6 +14,7 @@ Future<String?> showPromptAlertDialog(
   Color? closeColor,
   Color? closeForegroundColor,
   String? Function(String text)? onErrorCheck,
+  int? maxLines = 1,
 }) async {
   return await showDialog<String>(
     context: context,
@@ -27,6 +29,7 @@ Future<String?> showPromptAlertDialog(
       closeColor: closeColor,
       closeForegroundColor: closeForegroundColor,
       onErrorCheck: onErrorCheck,
+      maxLines: maxLines,
     ),
   );
 }
@@ -43,12 +46,14 @@ class PromptAlertDialog extends StatefulWidget {
     this.closeColor,
     this.closeForegroundColor,
     this.onErrorCheck,
+    this.maxLines = 1,
   });
 
   final String promptText;
   final String? confirmText;
   final String? closeText;
   final String? title;
+  final int? maxLines;
 
   final Color? confirmColor;
   final Color? confirmForegroundColor;
@@ -143,6 +148,7 @@ class _PromptAlertDialogState extends State<PromptAlertDialog> {
         border: OutlineInputBorder(),
         errorText: errorText,
       ),
+      maxLines: widget.maxLines,
       onChanged: onChanged,
       onSubmitted: (value) {
         if (errorText != null) return;

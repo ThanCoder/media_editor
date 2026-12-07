@@ -10,7 +10,7 @@ class CommandListItem extends StatelessWidget {
     required this.actions,
     required this.onRemove,
   });
-  final FFCommand item;
+  final IFFCommand item;
   final List<Widget> actions;
   final VoidCallback onRemove;
 
@@ -22,7 +22,7 @@ class CommandListItem extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.colorScheme.surfaceContainer,
         borderRadius: .circular(14),
-        border: Border.all(color: item.type.color),
+        border: Border.all(color: item.color),
       ),
       child: Column(
         crossAxisAlignment: .start,
@@ -44,7 +44,7 @@ class CommandListItem extends StatelessWidget {
             ],
           ),
           SelectableText(
-            item.args.join(' '),
+            item.arg,
             style: TextStyle(fontSize: 12, fontWeight: .w300),
           ),
         ],

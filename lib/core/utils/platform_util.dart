@@ -4,6 +4,9 @@ import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/utils/app_util.dart';
+import 'package:media_editor/platforms/pages/picker/audio/android_audio_picker_home.dart';
+import 'package:media_editor/platforms/pages/picker/video/android_video_picker_home.dart';
+import 'package:media_editor/ui/build_context_x.dart';
 import 'package:than_pkg_android/than_pkg_android.dart';
 import 'package:than_pkg_linux/than_pkg_linux.dart';
 
@@ -11,6 +14,8 @@ class PlatformUtil {
   static final PlatformUtil instance = PlatformUtil._();
   PlatformUtil._();
   factory PlatformUtil() => instance;
+
+  final _appUtil = AppUtil.instance;
 
   Future<void> launchUrl(String url) async {
     if (Platform.isLinux) {
@@ -70,6 +75,18 @@ class PlatformUtil {
       );
       return res?.path;
     }
+    if (Platform.isAndroid) {
+      if (!await reqStoragePermission()) return null;
+      if (!context.mounted) return null;
+      final file = await context.push<MediaFile>(
+        builder: (context) => AndroidVideoPickerHome(
+          cacheDir: Directory(_appUtil.getPlatformCachePath()),
+        ),
+      );
+      if (file != null) {
+        return file.path;
+      }
+    }
     return null;
   }
 
@@ -80,6 +97,18 @@ class PlatformUtil {
         type: .audio,
       );
       return res?.path;
+    }
+    if (Platform.isAndroid) {
+      if (!await reqStoragePermission()) return null;
+      if (!context.mounted) return null;
+      final file = await context.push<MediaFile>(
+        builder: (context) => AndroidAudioPickerHome(
+          cacheDir: Directory(_appUtil.getPlatformCachePath()),
+        ),
+      );
+      if (file != null) {
+        return file.path;
+      }
     }
     return null;
   }

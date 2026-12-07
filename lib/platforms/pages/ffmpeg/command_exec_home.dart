@@ -8,7 +8,7 @@ import 'package:media_editor/ui/dialog/error_alert_dialog.dart';
 
 class CommandExecHome extends StatefulWidget {
   const new({super.key, required this.commands});
-  final List<FFCommand> commands;
+  final List<IFFCommand> commands;
 
   @override
   State<CommandExecHome> createState() => _CommandExecHomeState();
@@ -48,7 +48,7 @@ class _CommandExecHomeState extends State<CommandExecHome> {
     _isLoading = true;
     _loadingStream.add(_isLoading);
 
-    final args = widget.commands.expand((e) => e.args).toList();
+    final args = widget.commands.expand((e) => e.toArgs).toList();
     _result.add(args.join(' '));
     _resultStream.add(_result);
 
