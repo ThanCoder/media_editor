@@ -41,12 +41,14 @@ class _CommandExecHomeState extends State<CommandExecHome> {
 
   int _processId = -1;
   bool _isLoading = false;
+  bool _isErrLog = false;
   final _loadingStream = StreamController<bool>.broadcast();
 
   Future<void> _exec() async {
     _processId = -1;
     _result.clear();
     _isLoading = true;
+    _isErrLog = false;
     _loadingStream.add(_isLoading);
 
     final args = widget.commands.expand((e) => e.toArgs).toList();
@@ -67,9 +69,12 @@ class _CommandExecHomeState extends State<CommandExecHome> {
           _resultStream.add(_result);
           _jumpScrollend();
         });
+        // final errMsgB = StringBuffer();
+
         val.stderr.transform(utf8.decoder).listen((str) {
           _result.add(str);
           _resultStream.add(_result);
+          // errMsgB.writeln(str);
           _jumpScrollend();
         });
 
@@ -79,8 +84,20 @@ class _CommandExecHomeState extends State<CommandExecHome> {
         _result.add(args.join(' '));
         _resultStream.add(_result);
         _isLoading = false;
+        _isErrLog = exitCode != 0;
         _loadingStream.add(_isLoading);
         _jumpScrollend(force: true);
+
+        if (exitCode == 0) {
+          // success
+          if (!mounted) return;
+          setState(() {});
+          showSuccessDialog(context, 'Successfully');
+        }
+        // else {
+        //   if (!mounted) return;
+        //   showErrorDialog(context, errMsgB.toString());
+        // }
       },
     );
   }
@@ -180,6 +197,9 @@ class _CommandExecHomeState extends State<CommandExecHome> {
   }
 
   Widget _listItem(String item) {
-    return SelectableText(item);
+    return SelectableText(
+      item,
+      style: TextStyle(color: _isErrLog ? Colors.red : Colors.green),
+    );
   }
 }

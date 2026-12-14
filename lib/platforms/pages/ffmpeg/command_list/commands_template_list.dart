@@ -14,12 +14,14 @@ class CommandsTemplateList extends StatefulWidget {
 class _CommandsTemplateListState extends State<CommandsTemplateList> {
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      itemCount: buildinCommandTemplates.length,
-      itemBuilder: (context, index) {
-        return _listItem(buildinCommandTemplates[index]);
-      },
+    return SafeArea(
+      child: ListView.builder(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        itemCount: buildinCommandTemplates.length,
+        itemBuilder: (context, index) {
+          return _listItem(buildinCommandTemplates[index]);
+        },
+      ),
     );
   }
 

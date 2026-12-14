@@ -59,7 +59,7 @@ class _CommandListHomeState extends State<CommandListHome> {
       );
       if (!mounted) return;
       if (command == null) return;
-      list[index] = item.copyWith(args: command);
+      list[index] = item.copyWith(args: command.replaceAll('\n', '').trim());
       setState(() {});
       return;
     }
@@ -86,11 +86,14 @@ class _CommandListHomeState extends State<CommandListHome> {
     final name = await showPromptAlertDialog(
       context,
       title: 'Output Name',
+      maxLines: null,
       sourceName.emptyOr(_inputName),
       confirmText: 'Change',
     );
     if (name == null) return;
-    final outpath = await PlatformUtil.instance.getOutPath(name);
+    final outpath = await PlatformUtil.instance.getOutPath(
+      name.replaceAll('\n', '').trim(),
+    );
     if (!mounted) return;
     list[index] = item.copyWith(source: outpath, args: '-y');
     setState(() {});
