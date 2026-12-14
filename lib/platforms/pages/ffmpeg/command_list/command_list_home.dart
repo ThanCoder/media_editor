@@ -3,8 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
 import 'package:media_editor/core/utils/platform_util.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_exec_home.dart';
-import 'package:media_editor/platforms/pages/ffmpeg/command_list/buildin_commands.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/command_list/bookmark/command_bookmark_drawer.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/command_list_item.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/command_list/commands_template_list.dart';
 import 'package:media_editor/ui/components/t_text.dart';
 import 'package:media_editor/ui/index.dart';
 
@@ -16,9 +17,9 @@ class CommandListHome extends StatefulWidget {
 }
 
 class _CommandListHomeState extends State<CommandListHome> {
-  final list = <IFFCommand>[
-    .input(title: 'Input Media File', arg: 'i-', desc: 'Input Media File'),
-    .output(title: 'Ouput File', arg: '-y', desc: 'Override Output'),
+  final list = <FFCommand>[
+    .input(title: 'Input Media File', source: '', desc: 'Input Media File'),
+    .output(title: 'Ouput File', source: '', desc: 'Override Output'),
   ];
   bool get _canRun {
     if (list.isEmpty) return false;
@@ -37,11 +38,12 @@ class _CommandListHomeState extends State<CommandListHome> {
     return 'name.m4a';
   }
 
-  void _runCommands(List<IFFCommand> commands) async {
+  void _runCommands(List<FFCommand> commands) async {
+    // print(commands.expand((e) => e.toArgs).toList());
     context.push(builder: (context) => CommandExecHome(commands: commands));
   }
 
-  void _onItemClicked(int index, IFFCommand item) async {
+  void _onItemClicked(int index, FFCommand item) async {
     if (item.isOutput) {
       _chooseOutputFile(index, item);
       return;
@@ -49,66 +51,52 @@ class _CommandListHomeState extends State<CommandListHome> {
     if (item.isCustom) {
       final command = await showPromptAlertDialog(
         context,
-        item.arg,
+        item.args,
+        maxLines: null,
         title: 'Custom Command',
         confirmText: 'Update Command',
         closeText: 'Cancel',
       );
       if (!mounted) return;
       if (command == null) return;
-      list[index] = item.copyWith(arg: command);
-      setState(() {});
-      return;
-    }
-    if (item.isCustoms) {
-      final cmd = item as CustomFFCommands;
-      final command = await showPromptAlertDialog(
-        context,
-        cmd.args.join(' '),
-        maxLines: null,
-        title: 'Custom Commands',
-        confirmText: 'Update Commands',
-        closeText: 'Cancel',
-      );
-      if (!mounted) return;
-      if (command == null) return;
-      list[index] = cmd.copyWith(args: command.split(' '));
+      list[index] = item.copyWith(args: command);
       setState(() {});
       return;
     }
   }
 
-  void _chooseVideoFile(int index, IFFCommand item) async {
+  void _chooseVideoFile(int index, FFCommand item) async {
     final path = await PlatformUtil.instance.pickVideoFile(context);
     if (path == null) return;
     if (!mounted) return;
-    list[index] = item.copyWith(arg: path, source: path);
+    list[index] = item.copyWith(args: '-i', source: path);
     setState(() {});
   }
 
-  void _chooseAudioFile(int index, IFFCommand item) async {
+  void _chooseAudioFile(int index, FFCommand item) async {
     final path = await PlatformUtil.instance.pickAudioFile(context);
     if (path == null) return;
     if (!mounted) return;
-    list[index] = item.copyWith(arg: path, source: path);
+    list[index] = item.copyWith(args: '-i', source: path);
     setState(() {});
   }
 
-  void _chooseOutputFile(int index, IFFCommand item) async {
+  void _chooseOutputFile(int index, FFCommand item) async {
+    final sourceName = item.source.getName();
     final name = await showPromptAlertDialog(
       context,
       title: 'Output Name',
-      item.source.emptyOr(_inputName),
+      sourceName.emptyOr(_inputName),
       confirmText: 'Change',
     );
     if (name == null) return;
     final outpath = await PlatformUtil.instance.getOutPath(name);
     if (!mounted) return;
-    list[index] = item.copyWith(source: name, arg: outpath);
+    list[index] = item.copyWith(source: outpath, args: '-y');
     setState(() {});
   }
 
-  void _onCommandChoosed(IFFCommand command) {
+  void _onCommandChoosed(FFCommand command) {
     final foundInputIndex = list.indexWhere((e) => e.isInput);
     final foundOuputIndex = list.indexWhere((e) => e.isOutput);
     // input
@@ -122,7 +110,7 @@ class _CommandListHomeState extends State<CommandListHome> {
       return;
     }
     // custom
-    if ((command.isCustom || command.isCustoms) && foundOuputIndex > 0) {
+    if (command.isCustom && foundOuputIndex > 0) {
       list.insert(foundOuputIndex, command);
       setState(() {});
       return;
@@ -142,8 +130,10 @@ class _CommandListHomeState extends State<CommandListHome> {
       closeText: 'Cancel',
     );
     if (command == null) return;
-    _runCommands([.customs(args: command.split(' '))]);
+    _runCommands([.custom(args: command, title: 'Untitled')]);
   }
+
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
@@ -155,15 +145,19 @@ class _CommandListHomeState extends State<CommandListHome> {
         );
 
         return Scaffold(
+          key: _scaffoldKey,
           drawer: isDesktop
               ? null
-              : Drawer(child: BuildinCommands(onChoosed: _onCommandChoosed)),
+              : Drawer(
+                  child: CommandsTemplateList(onChoosed: _onCommandChoosed),
+                ),
+          endDrawer: CommandBookmarkDrawer(),
           body: isDesktop
               ? Row(
                   children: [
                     SizedBox(
                       width: 250,
-                      child: BuildinCommands(onChoosed: _onCommandChoosed),
+                      child: CommandsTemplateList(onChoosed: _onCommandChoosed),
                     ),
                     VerticalDivider(),
                     Expanded(child: body),
@@ -191,6 +185,20 @@ class _CommandListHomeState extends State<CommandListHome> {
             icon: Icon(Icons.play_arrow_outlined),
           ),
         SizedBox(width: 10),
+        IconButton(
+          onPressed: () {
+            final scaff = _scaffoldKey.currentState!;
+            if (scaff.hasEndDrawer) {
+              if (scaff.isEndDrawerOpen) {
+                scaff.closeEndDrawer();
+              } else {
+                scaff.openEndDrawer();
+              }
+            }
+          },
+          icon: Icon(Icons.bookmark_outline_outlined),
+        ),
+        SizedBox(width: 5),
       ],
     );
   }
@@ -207,13 +215,13 @@ class _CommandListHomeState extends State<CommandListHome> {
             children: [
               FilledButton(
                 onPressed: () {
-                  _runCommands([.custom(title: 'version', arg: '-version')]);
+                  _runCommands([.custom(title: 'version', args: '-version')]);
                 },
                 child: Text('Version'),
               ),
               FilledButton(
                 onPressed: () {
-                  _runCommands([.custom(title: 'Help', arg: '-h')]);
+                  _runCommands([.custom(title: 'Help', args: '-h')]);
                 },
                 child: Text('Help'),
               ),
@@ -253,7 +261,7 @@ class _CommandListHomeState extends State<CommandListHome> {
     );
   }
 
-  Row _listItem(IFFCommand item, int index, BuildContext context) {
+  Row _listItem(FFCommand item, int index, BuildContext context) {
     return Row(
       key: Key('$item.title'),
       spacing: 5,
@@ -267,7 +275,7 @@ class _CommandListHomeState extends State<CommandListHome> {
     );
   }
 
-  Widget _commandItem(IFFCommand item, int index) {
+  Widget _commandItem(FFCommand item, int index) {
     return GestureDetector(
       onTap: () => _onItemClicked(index, item),
       child: CommandListItem(

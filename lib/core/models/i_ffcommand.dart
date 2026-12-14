@@ -1,98 +1,31 @@
 part of 'ffcommand.dart';
 
-sealed class IFFCommand {
-  final String title;
-  final String desc;
-  final String arg;
-  final String source;
-  const new({
-    required this.title,
-    required this.arg,
-    required this.desc,
-    required this.source,
-  });
+enum FFCommandType {
+  input,
+  output,
+  custom;
 
-  List<String> get toArgs;
-  Color get color;
+  static FFCommandType fromVal(String val) =>
+      values.firstWhere((e) => e.name == val, orElse: () => .custom);
 
-  bool get isInput => this is InputFFCommand;
-  bool get isOutput => this is OutputFFCommand;
-  bool get isCustom => this is CustomFFCommand;
-  bool get isCustoms => this is CustomFFCommands;
+  Color get color => switch (this) {
+    FFCommandType.input => Colors.teal,
+    FFCommandType.output => Colors.blue,
+    FFCommandType.custom => Colors.indigo,
+  };
+}
 
-  factory IFFCommand.input({
-    required String title,
-    required String arg,
-    String desc = '',
-    String source = '',
-  }) {
-    return InputFFCommand(title: title, arg: arg, desc: desc, source: source);
-  }
-  factory IFFCommand.output({
-    required String title,
-    required String arg,
-    String desc = '',
-    String source = '',
-  }) {
-    return OutputFFCommand(title: title, arg: arg, desc: desc, source: source);
-  }
-  factory IFFCommand.custom({
-    required String title,
-    required String arg,
-    String desc = '',
-    String source = '',
-  }) {
-    return CustomFFCommand(title: title, arg: arg, desc: desc, source: source);
-  }
-  factory IFFCommand.customs({
-    required List<String> args,
-    String title = 'Untitled',
-    String arg = '',
-    String desc = '',
-    String source = '',
-  }) {
-    return CustomFFCommands(
-      title: title,
-      arg: arg,
-      desc: desc,
-      source: source,
-      args: args,
-    );
+extension FFCommandX on FFCommand {
+  List<String> get toArgs {
+    if (type == .input || type == .output) {
+      return [args, source];
+    }
+    return args.trim().split(' ');
   }
 
-  IFFCommand copyWith({
-    String? title,
-    String? arg,
-    String? desc,
-    String? source,
-    List<String>? args,
-  }) {
-    return switch (this) {
-      InputFFCommand() => .input(
-        title: title ?? this.title,
-        arg: arg ?? this.arg,
-        desc: desc ?? this.desc,
-        source: source ?? this.source,
-      ),
-      OutputFFCommand() => .output(
-        title: title ?? this.title,
-        arg: arg ?? this.arg,
-        desc: desc ?? this.desc,
-        source: source ?? this.source,
-      ),
-      CustomFFCommand() => .custom(
-        title: title ?? this.title,
-        arg: arg ?? this.arg,
-        desc: desc ?? this.desc,
-        source: source ?? this.source,
-      ),
-      CustomFFCommands() => .customs(
-        args: args ?? toArgs,
-        title: title ?? this.title,
-        arg: arg ?? this.arg,
-        desc: desc ?? this.desc,
-        source: source ?? this.source,
-      ),
-    };
-  }
+  Color get color => type.color;
+
+  bool get isInput => type == .input;
+  bool get isOutput => type == .output;
+  bool get isCustom => type == .custom;
 }

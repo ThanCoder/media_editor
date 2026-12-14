@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ffmpeg_bin/ffmpeg_bin.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
-import 'package:media_editor/ui/dialog/error_alert_dialog.dart';
+import 'package:media_editor/ui/dialog/index.dart';
 
 class CommandExecHome extends StatefulWidget {
   const new({super.key, required this.commands});
-  final List<IFFCommand> commands;
+  final List<FFCommand> commands;
 
   @override
   State<CommandExecHome> createState() => _CommandExecHomeState();
@@ -116,8 +117,15 @@ class _CommandExecHomeState extends State<CommandExecHome> {
     _exec();
   }
 
+  void _copyResult() async {
+    await Clipboard.setData(.new(text: _result.join('\n')));
+    if (!mounted) return;
+    showSnackbar(context, 'Copied');
+  }
+
   @override
   Widget build(BuildContext context) {
+    // print(widget.commands.expand((e) => e.toArgs).toList());
     return Scaffold(
       body: CustomScrollView(
         controller: _controller,
@@ -135,9 +143,9 @@ class _CommandExecHomeState extends State<CommandExecHome> {
 
   SliverAppBar _appbar() {
     return SliverAppBar(
-      snap: true,
+      // snap: true,
       floating: true,
-      pinned: false,
+      pinned: true,
       title: Text('Commands Exec'),
       actions: [
         StreamBuilder(
@@ -149,6 +157,8 @@ class _CommandExecHomeState extends State<CommandExecHome> {
             );
           },
         ),
+        SizedBox(width: 10),
+        IconButton(onPressed: _copyResult, icon: Icon(Icons.copy_all_outlined)),
         SizedBox(width: 10),
       ],
     );
