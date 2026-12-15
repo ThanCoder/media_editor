@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:ffmpeg_bin/ffmpeg_bin.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,13 +28,16 @@ class _CommandExecHomeState extends State<CommandExecHome> {
 
   @override
   void dispose() {
-    if (_processId != -1) {
-      FFmpegBin.instance.killPid(_processId);
-    }
-    _controller.dispose();
-    _resultStream.close();
-    _loadingStream.close();
-    _jumpScrollendTimer?.cancel();
+    try {
+      if (_processId != -1) {
+        FFmpegBin.instance.killPid(_processId);
+      }
+      _controller.dispose();
+      _resultStream.close();
+      _loadingStream.close();
+      _jumpScrollendTimer?.cancel();
+      _temOutFile.deleteSafe();
+    } catch (_) {}
     super.dispose();
   }
 
@@ -43,6 +48,8 @@ class _CommandExecHomeState extends State<CommandExecHome> {
   bool _isLoading = false;
   bool _isErrLog = false;
   final _loadingStream = StreamController<bool>.broadcast();
+  late File _temOutFile;
+  late File _outpathFile;
 
   Future<void> _exec() async {
     _processId = -1;
@@ -51,7 +58,19 @@ class _CommandExecHomeState extends State<CommandExecHome> {
     _isErrLog = false;
     _loadingStream.add(_isLoading);
 
-    final args = widget.commands.expand((e) => e.toArgs).toList();
+    final args = widget.commands.expand((e) {
+      if (e.isOutput) {
+        final pb = e.source.pathBuf;
+        _temOutFile = File(
+          pb.parentPath.join(
+            'ffmpeg-tem-${DateTime.now().millisecondsSinceEpoch}.${pb.extension}',
+          ),
+        );
+        _outpathFile = File(e.source);
+        return ['-y', _temOutFile.path];
+      }
+      return e.toArgs;
+    }).toList();
     _result.add(args.join(' '));
     _resultStream.add(_result);
 
@@ -65,6 +84,7 @@ class _CommandExecHomeState extends State<CommandExecHome> {
       onOk: (val) async {
         _processId = val.pid;
         val.stdout.transform(utf8.decoder).listen((str) {
+          if (!mounted) return;
           _result.add(str);
           _resultStream.add(_result);
           _jumpScrollend();
@@ -72,6 +92,7 @@ class _CommandExecHomeState extends State<CommandExecHome> {
         // final errMsgB = StringBuffer();
 
         val.stderr.transform(utf8.decoder).listen((str) {
+          if (!mounted) return;
           _result.add(str);
           _resultStream.add(_result);
           // errMsgB.writeln(str);
@@ -93,11 +114,9 @@ class _CommandExecHomeState extends State<CommandExecHome> {
           if (!mounted) return;
           setState(() {});
           showSuccessDialog(context, 'Successfully');
+          await _temOutFile.rename(_outpathFile.path);
         }
-        // else {
-        //   if (!mounted) return;
-        //   showErrorDialog(context, errMsgB.toString());
-        // }
+        await _temOutFile.deleteSafe();
       },
     );
   }

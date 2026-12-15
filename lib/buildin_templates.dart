@@ -118,6 +118,93 @@ final buildinTemplates = <CommandTemplateGroup>[
   ),
 
   // ==========================================
+  // VIDEO AUDIO CHANNELS
+  // ==========================================
+  .new(
+    title: 'Video Audio Channels',
+    description: 'Modify audio channels while keeping the original video.',
+    templates: [
+      .new(
+        title: 'Left Channel to Stereo',
+        commands: [
+          .custom(
+            title: 'Left Channel to Stereo',
+            args: '-af "pan=stereo|c0=c0|c1=c0" -c:v copy -c:a aac -b:a 192k',
+            desc: 'Duplicate the left audio channel to both left and right speakers.',
+            example: 'ffmpeg -i input.mp4 -af "pan=stereo|c0=c0|c1=c0" -c:v copy -c:a aac -b:a 192k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Right Channel to Stereo',
+        commands: [
+          .custom(
+            title: 'Right Channel to Stereo',
+            args: '-af "pan=stereo|c0=c1|c1=c1" -c:v copy -c:a aac -b:a 192k',
+            desc: 'Duplicate the right audio channel to both left and right speakers.',
+            example: 'ffmpeg -i input.mp4 -af "pan=stereo|c0=c1|c1=c1" -c:v copy -c:a aac -b:a 192k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Stereo to Mono',
+        commands: [
+          .custom(
+            title: 'Stereo to Mono',
+            args: '-ac 1 -c:v copy -c:a aac -b:a 128k',
+            desc: 'Mix stereo audio into one mono channel.',
+            example: 'ffmpeg -i input.mp4 -ac 1 -c:v copy -c:a aac -b:a 128k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Mono to Stereo',
+        commands: [
+          .custom(
+            title: 'Mono to Stereo',
+            args: '-af "pan=stereo|c0=c0|c1=c0" -c:v copy -c:a aac -b:a 192k',
+            desc: 'Duplicate mono audio into left and right channels.',
+            example: 'ffmpeg -i input.mp4 -af "pan=stereo|c0=c0|c1=c0" -c:v copy -c:a aac -b:a 192k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Swap Left and Right',
+        commands: [
+          .custom(
+            title: 'Swap Left and Right',
+            args: '-af "pan=stereo|c0=c1|c1=c0" -c:v copy -c:a aac -b:a 192k',
+            desc: 'Swap left and right audio channels.',
+            example: 'ffmpeg -i input.mp4 -af "pan=stereo|c0=c1|c1=c0" -c:v copy -c:a aac -b:a 192k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Left Channel Only',
+        commands: [
+          .custom(
+            title: 'Left Channel Only',
+            args: '-af "pan=mono|c0=c0" -c:v copy -c:a aac -b:a 128k',
+            desc: 'Keep only the left audio channel as mono.',
+            example: 'ffmpeg -i input.mp4 -af "pan=mono|c0=c0" -c:v copy -c:a aac -b:a 128k output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Right Channel Only',
+        commands: [
+          .custom(
+            title: 'Right Channel Only',
+            args: '-af "pan=mono|c0=c1" -c:v copy -c:a aac -b:a 128k',
+            desc: 'Keep only the right audio channel as mono.',
+            example: 'ffmpeg -i input.mp4 -af "pan=mono|c0=c1" -c:v copy -c:a aac -b:a 128k output.mp4',
+          ),
+        ],
+      ),
+    ],
+  ),
+
+  // ==========================================
   // AUDIO TO AUDIO
   // ==========================================
   .new(
@@ -347,6 +434,103 @@ final buildinTemplates = <CommandTemplateGroup>[
     ],
   ),
 
+  // ==========================================
+  // VIDEO METADATA EDITOR
+  // ==========================================
+  .new(
+    title: 'Video Metadata Editor',
+    description: 'Edit video metadata without re-encoding video or audio.',
+    templates: [
+      .new(
+        title: 'Set Video Title',
+        commands: [
+          .custom(
+            title: 'Set Video Title',
+            args: '-map 0 -c copy -metadata title=MyVideo',
+            desc: 'Change the video title metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata title=MyVideo output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Artist',
+        commands: [
+          .custom(
+            title: 'Set Artist',
+            args: '-map 0 -c copy -metadata artist=MyArtist',
+            desc: 'Set the artist or creator metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata artist=MyArtist output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Album',
+        commands: [
+          .custom(
+            title: 'Set Album',
+            args: '-map 0 -c copy -metadata album=MyAlbum',
+            desc: 'Set the album metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata album=MyAlbum output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Genre',
+        commands: [
+          .custom(
+            title: 'Set Genre',
+            args: '-map 0 -c copy -metadata genre=Action',
+            desc: 'Set the video genre metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata genre=Action output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Description',
+        commands: [
+          .custom(
+            title: 'Set Description',
+            args: '-map 0 -c copy -metadata description=MyDescription',
+            desc: 'Set the video description metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata description=MyDescription output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Comment',
+        commands: [
+          .custom(
+            title: 'Set Comment',
+            args: '-map 0 -c copy -metadata comment=MyComment',
+            desc: 'Add a comment to the video metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata comment=MyComment output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Creation Date',
+        commands: [
+          .custom(
+            title: 'Set Creation Date',
+            args: '-map 0 -c copy -metadata date=2026-01-01',
+            desc: 'Set the video creation date metadata.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata date=2026-01-01 output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Copyright',
+        commands: [
+          .custom(
+            title: 'Set Copyright',
+            args: '-map 0 -c copy -metadata copyright=MyCopyright',
+            desc: 'Set copyright information.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata copyright=MyCopyright output.mp4',
+          ),
+        ],
+      ),
+    ],
+  ),
   // ==========================================
   // VIDEO TO IMAGE
   // ==========================================
@@ -925,4 +1109,115 @@ final buildinTemplates = <CommandTemplateGroup>[
       ),
     ],
   ),
+
+  // ==========================================
+  // METADATA TOOLS
+  // ==========================================
+  .new(
+    title: 'Metadata Tools',
+    description: 'Copy, remove and manage metadata and chapters.',
+    templates: [
+      .new(
+        title: 'Remove All Metadata',
+        commands: [
+          .custom(
+            title: 'Remove All Metadata',
+            args: '-map 0 -map_metadata -1 -c copy',
+            desc: 'Remove global metadata while keeping media streams.',
+            example: 'ffmpeg -i input.mp4 -map 0 -map_metadata -1 -c copy output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Copy Original Metadata',
+        commands: [
+          .custom(
+            title: 'Copy Original Metadata',
+            args: '-map 0 -map_metadata 0 -c copy',
+            desc: 'Explicitly copy metadata from the original input.',
+            example:
+                'ffmpeg -i input.mp4 -map 0 -map_metadata 0 -c copy output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Remove Chapters',
+        commands: [
+          .custom(
+            title: 'Remove Chapters',
+            args: '-map 0 -map_chapters -1 -c copy',
+            desc: 'Remove chapter information while keeping other streams.',
+            example: 'ffmpeg -i input.mp4 -map 0 -map_chapters -1 -c copy output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Remove Metadata and Chapters',
+        commands: [
+          .custom(
+            title: 'Remove Metadata and Chapters',
+            args: '-map 0 -map_metadata -1 -map_chapters -1 -c copy',
+            desc: 'Remove global metadata and chapter information.',
+            example: 'ffmpeg -i input.mp4 -map 0 -map_metadata -1 -map_chapters -1 -c copy output.mp4',
+          ),
+        ],
+      ),
+    ],
+  ),
+
+  // ==========================================
+  // STREAM METADATA EDITOR
+  // ==========================================
+  .new(
+    title: 'Stream Metadata Editor',
+    description: 'Edit audio and video stream metadata.',
+    templates: [
+      .new(
+        title: 'Set Audio Language English',
+        commands: [
+          .custom(
+            title: 'Set Audio Language English',
+            args: '-map 0 -c copy -metadata:s:a:0 language=eng',
+            desc: 'Set the first audio stream language to English.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata:s:a:0 language=eng output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Audio Language Burmese',
+        commands: [
+          .custom(
+            title: 'Set Audio Language Burmese',
+            args: '-map 0 -c copy -metadata:s:a:0 language=mya',
+            desc: 'Set the first audio stream language to Burmese.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata:s:a:0 language=mya output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Audio Track Title',
+        commands: [
+          .custom(
+            title: 'Set Audio Track Title',
+            args: '-map 0 -c copy -metadata:s:a:0 title=MainAudio',
+            desc: 'Set the first audio stream title.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata:s:a:0 title=MainAudio output.mp4',
+          ),
+        ],
+      ),
+      .new(
+        title: 'Set Video Stream Title',
+        commands: [
+          .custom(
+            title: 'Set Video Stream Title',
+            args: '-map 0 -c copy -metadata:s:v:0 title=MainVideo',
+            desc: 'Set the first video stream title.',
+            example: 'ffmpeg -i input.mp4 -map 0 -c copy -metadata:s:v:0 title=MainVideo output.mp4',
+          ),
+        ],
+      ),
+    ],
+  ),
+
+  ///
 ];

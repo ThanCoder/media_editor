@@ -7,12 +7,18 @@ import 'package:media_editor/platforms/pages/ffmpeg/command_exec_home.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/bookmark/command_bookmark_drawer.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/command_list_item.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/commands_template_list.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/home/recent_template_controller.dart';
 import 'package:media_editor/ui/components/t_text.dart';
 import 'package:media_editor/ui/index.dart';
 
 class CommandListHome extends StatefulWidget {
-  const new({super.key, this.template});
+  const new({
+    super.key,
+    this.template,
+    this.autoAddInputAndOutputCommand = true,
+  });
   final CommandTemplate? template;
+  final bool autoAddInputAndOutputCommand;
 
   @override
   State<CommandListHome> createState() => _CommandListHomeState();
@@ -25,15 +31,35 @@ class _CommandListHomeState extends State<CommandListHome> {
     final tem = widget.template;
     if (tem != null) {
       list.clear();
-      list.add(
-        .input(title: 'Input Media File', source: '', desc: 'Input Media File'),
-      );
+      if (widget.autoAddInputAndOutputCommand) {
+        list.add(
+          .input(
+            title: 'Input Media File',
+            source: '',
+            desc: 'Input Media File',
+          ),
+        );
+      }
       list.addAll(tem.commands);
-      list.add(
-        .output(title: 'Ouput File', source: '', desc: 'Override Output'),
-      );
+      if (widget.autoAddInputAndOutputCommand) {
+        list.add(
+          .output(title: 'Ouput File', source: '', desc: 'Override Output'),
+        );
+      }
       setState(() {});
     }
+  }
+
+  @override
+  void dispose() {
+    _setRecent();
+    super.dispose();
+  }
+
+  final _recentCon = RecentTemplateController.instance;
+
+  void _setRecent() {
+    _recentCon.setRecent(.new(title: 'Recent Templates', commands: list));
   }
 
   final list = <FFCommand>[

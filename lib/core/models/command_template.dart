@@ -10,6 +10,24 @@ class CommandTemplateGroup {
     required this.description,
     required this.templates,
   });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'title': title,
+      'description': description,
+      'templates': templates.map((x) => x.toJson()).toList(),
+    };
+  }
+
+  factory CommandTemplateGroup.fromJson(Map<String, dynamic> json) {
+    return CommandTemplateGroup(
+      title: json['title'],
+      description: json['description'],
+      templates: List<CommandTemplate>.from(
+        json['templates']?.map((x) => CommandTemplate.fromJson(x)),
+      ),
+    );
+  }
 }
 
 class CommandTemplate {

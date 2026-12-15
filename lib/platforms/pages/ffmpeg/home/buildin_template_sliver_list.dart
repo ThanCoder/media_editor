@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/buildin_templates.dart';
 import 'package:media_editor/core/models/command_template.dart';
-import 'package:media_editor/platforms/pages/ffmpeg/command_template_list_page.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/home/command_template_list_page.dart';
 import 'package:media_editor/ui/build_context_x.dart';
 import 'package:media_editor/ui/components/t_text.dart';
 
@@ -14,32 +14,6 @@ class BuildinTemplateSliverList extends StatefulWidget {
 }
 
 class _BuildinTemplateSliverListState extends State<BuildinTemplateSliverList> {
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   _buildinTemplates.sortTitle(a2z: _sortA2b);
-  //   setState(() {});
-  // }
-
-  // bool _showSearch = false;
-  // bool _sortA2b = true;
-  // List<CommandTemplate> _result = [];
-  // final _searchCon = TextEditingController();
-
-  // void _onSearch(String val) {
-  //   if (val.isEmpty) return;
-  //   _result = buildinTemplates
-  //       .where((e) => e.title.upper.contains(val.upper))
-  //       .toList();
-  //   setState(() {});
-  // }
-
-  // void _sortTemplate() {
-  //   _sortA2b = !_sortA2b;
-  //   _buildinTemplates.sortTitle(a2z: _sortA2b);
-  //   setState(() {});
-  // }
-
   @override
   Widget build(BuildContext context) {
     final result = buildinTemplates;
@@ -47,7 +21,6 @@ class _BuildinTemplateSliverListState extends State<BuildinTemplateSliverList> {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(child: _header()),
-        // if (_showSearch) SliverToBoxAdapter(child: _search()),
         _listWidget(result),
         SliverToBoxAdapter(child: SizedBox(height: 80)),
       ],
@@ -62,26 +35,6 @@ class _BuildinTemplateSliverListState extends State<BuildinTemplateSliverList> {
       },
     );
   }
-
-  // Widget _search() => Padding(
-  //   padding: const EdgeInsets.all(8.0),
-  //   child: SearchBar(
-  //     controller: _searchCon,
-  //     shape: WidgetStatePropertyAll(
-  //       RoundedRectangleBorder(borderRadius: .circular(14)),
-  //     ),
-  //     hintText: 'Search Templates...',
-  //     onChanged: _onSearch,
-  //     trailing: [
-  //       IconButton(
-  //         onPressed: () {
-  //           _searchCon.text = '';
-  //         },
-  //         icon: Icon(Icons.clear_all_outlined),
-  //       ),
-  //     ],
-  //   ),
-  // );
 
   Padding _header() {
     return Padding(
