@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:ffmpeg_bin/ffmpeg_bin.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
 import 'package:media_editor/ui/dialog/index.dart';
+import 'package:than_pkg_android/than_pkg_android.dart';
 
 class CommandExecHome extends StatefulWidget {
   const new({super.key, required this.commands});
@@ -36,7 +36,7 @@ class _CommandExecHomeState extends State<CommandExecHome> {
       _resultStream.close();
       _loadingStream.close();
       _jumpScrollendTimer?.cancel();
-      _temOutFile.deleteSafe();
+      // _temOutFile.deleteSafe();
     } catch (_) {}
     super.dispose();
   }
@@ -48,8 +48,6 @@ class _CommandExecHomeState extends State<CommandExecHome> {
   bool _isLoading = false;
   bool _isErrLog = false;
   final _loadingStream = StreamController<bool>.broadcast();
-  late File _temOutFile;
-  late File _outpathFile;
 
   Future<void> _exec() async {
     _processId = -1;
@@ -58,19 +56,7 @@ class _CommandExecHomeState extends State<CommandExecHome> {
     _isErrLog = false;
     _loadingStream.add(_isLoading);
 
-    final args = widget.commands.expand((e) {
-      if (e.isOutput) {
-        final pb = e.source.pathBuf;
-        _temOutFile = File(
-          pb.parentPath.join(
-            'ffmpeg-tem-${DateTime.now().millisecondsSinceEpoch}.${pb.extension}',
-          ),
-        );
-        _outpathFile = File(e.source);
-        return ['-y', _temOutFile.path];
-      }
-      return e.toArgs;
-    }).toList();
+    final args = widget.commands.expand((e) => e.toArgs).toList();
     _result.add(args.join(' '));
     _resultStream.add(_result);
 
@@ -84,18 +70,19 @@ class _CommandExecHomeState extends State<CommandExecHome> {
       onOk: (val) async {
         _processId = val.pid;
         val.stdout.transform(utf8.decoder).listen((str) {
-          if (!mounted) return;
           _result.add(str);
-          _resultStream.add(_result);
+          if (mounted) {
+            _resultStream.add(_result);
+          }
           _jumpScrollend();
         });
         // final errMsgB = StringBuffer();
 
         val.stderr.transform(utf8.decoder).listen((str) {
-          if (!mounted) return;
           _result.add(str);
-          _resultStream.add(_result);
-          // errMsgB.writeln(str);
+          if (mounted) {
+            _resultStream.add(_result);
+          }
           _jumpScrollend();
         });
 
@@ -114,9 +101,15 @@ class _CommandExecHomeState extends State<CommandExecHome> {
           if (!mounted) return;
           setState(() {});
           showSuccessDialog(context, 'Successfully');
-          await _temOutFile.rename(_outpathFile.path);
+          // scan android  meddia
+          if (Platform.isAndroid) {
+            for (var e in widget.commands) {
+              if (e.isOutput) {
+                await ThanPkgAndroid.instance.mediaSelector.scanFile(e.source);
+              }
+            }
+          }
         }
-        await _temOutFile.deleteSafe();
       },
     );
   }
