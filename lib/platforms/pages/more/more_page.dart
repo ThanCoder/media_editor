@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/buildin/buildin_template_lang_switcher.dart';
 import 'package:media_editor/platforms/pages/more/app_about_dialog.dart';
 import 'package:media_editor/ui/components/scrollable_columm.dart';
 import 'package:media_editor/ui/theme/theme_provider.dart';
@@ -25,6 +26,8 @@ class MorePage extends StatelessWidget {
           // ),
 
           DevHomePage.buttonWidget,
+
+          BuildinTemplateLangSwitcher(),
 
           AppAboutDialogListTile(descText: 'ငွေကြေးစီမံရေး Application.'),
         ],

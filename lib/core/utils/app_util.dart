@@ -62,7 +62,7 @@ class AppUtil {
   String getPlatformExternalConfigPath([String? name]) {
     if (Platform.isAndroid) {
       final p = ThanPkgAndroid.instance.pathHandler.getDeviceStoragePath();
-      final dir = Directory(p.join('Download').join(appName));
+      final dir = Directory(p.join('.$appName'));
       if (!dir.existsSync()) {
         dir.createSync(recursive: true);
       }

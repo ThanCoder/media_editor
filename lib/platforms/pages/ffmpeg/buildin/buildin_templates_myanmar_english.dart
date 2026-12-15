@@ -1,18 +1,6 @@
 import 'package:media_editor/core/models/command_template.dart';
 
-extension CommandTemplateListX on List<CommandTemplate> {
-  void sortTitle({bool a2z = true}) {
-    sort((a, b) {
-      if (a2z) {
-        return a.title.compareTo(b.title);
-      } else {
-        return b.title.compareTo(a.title);
-      }
-    });
-  }
-}
-
-final buildinTemplates = <CommandTemplateGroup>[
+final buildinEnglishTemplates = <CommandTemplateGroup>[
   // ==========================================
   // VIDEO TO AUDIO
   // ==========================================

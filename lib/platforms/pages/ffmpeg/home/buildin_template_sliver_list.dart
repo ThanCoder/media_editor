@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:media_editor/buildin_templates.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/buildin/buildin_templates.dart';
 import 'package:media_editor/core/models/command_template.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/home/command_template_list_page.dart';
 import 'package:media_editor/ui/build_context_x.dart';
@@ -16,14 +16,18 @@ class BuildinTemplateSliverList extends StatefulWidget {
 class _BuildinTemplateSliverListState extends State<BuildinTemplateSliverList> {
   @override
   Widget build(BuildContext context) {
-    final result = buildinTemplates;
-
-    return SliverMainAxisGroup(
-      slivers: [
-        SliverToBoxAdapter(child: _header()),
-        _listWidget(result),
-        SliverToBoxAdapter(child: SizedBox(height: 80)),
-      ],
+    return ValueListenableBuilder(
+      valueListenable: buildinTemplateLangNotifier,
+      builder: (context, value, child) {
+        final result = buildinTemplates;
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(child: _header()),
+            _listWidget(result),
+            SliverToBoxAdapter(child: SizedBox(height: 80)),
+          ],
+        );
+      },
     );
   }
 

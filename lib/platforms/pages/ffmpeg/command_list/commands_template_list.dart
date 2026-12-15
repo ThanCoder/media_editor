@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:media_editor/buildin_commands.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/buildin/buildin_commands.dart';
 import 'package:media_editor/core/models/command_template.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
 
