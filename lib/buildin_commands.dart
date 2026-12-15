@@ -27,6 +27,18 @@ final buildinCommandTemplates = <CommandTemplate>[
       ),
     ],
   ),
+  // custom command
+  .new(
+    title: 'Custom Commands',
+    commands: [
+      .custom(
+        args: '-h',
+        desc: 'Set Custom Commands',
+        note: 'Custom Commands',
+        example: 'ffmpeg -i input.mp4 [your custom commands] output.mp4',
+      ),
+    ],
+  ),
 
   // Video to Audio
   .new(

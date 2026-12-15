@@ -1,5 +1,6 @@
 import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:media_editor/core/models/command_template.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
 import 'package:media_editor/core/utils/platform_util.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_exec_home.dart';
@@ -10,13 +11,31 @@ import 'package:media_editor/ui/components/t_text.dart';
 import 'package:media_editor/ui/index.dart';
 
 class CommandListHome extends StatefulWidget {
-  const new({super.key});
+  const new({super.key, this.template});
+  final CommandTemplate? template;
 
   @override
   State<CommandListHome> createState() => _CommandListHomeState();
 }
 
 class _CommandListHomeState extends State<CommandListHome> {
+  @override
+  void initState() {
+    super.initState();
+    final tem = widget.template;
+    if (tem != null) {
+      list.clear();
+      list.add(
+        .input(title: 'Input Media File', source: '', desc: 'Input Media File'),
+      );
+      list.addAll(tem.commands);
+      list.add(
+        .output(title: 'Ouput File', source: '', desc: 'Override Output'),
+      );
+      setState(() {});
+    }
+  }
+
   final list = <FFCommand>[
     .input(title: 'Input Media File', source: '', desc: 'Input Media File'),
     .output(title: 'Ouput File', source: '', desc: 'Override Output'),
@@ -180,7 +199,9 @@ class _CommandListHomeState extends State<CommandListHome> {
 
   SliverAppBar _appbar() {
     return SliverAppBar(
-      title: Text('Media Editor'),
+      title: Text(
+        widget.template != null ? widget.template!.title : 'Media Editor',
+      ),
       actions: [
         if (list.isNotEmpty && _canRun)
           IconButton.filledTonal(

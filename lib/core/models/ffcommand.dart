@@ -56,9 +56,10 @@ final class FFCommand {
     note: note,
     example: example,
   );
+
   factory FFCommand.custom({
     required String args,
-    String title = 'Output',
+    String title = 'Custom Command',
     String desc = '',
     String example = '',
     String note = '',

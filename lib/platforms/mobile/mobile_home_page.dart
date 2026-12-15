@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/utils/app_util.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/buildin_template_sliver_list.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/command_list_home.dart';
 import 'package:media_editor/ui/build_context_x.dart';
 
@@ -31,8 +32,9 @@ class _MobileHomePageState extends State<MobileHomePage> {
           //   ),
         ],
       ),
-      body: Placeholder(),
+      body: CustomScrollView(slivers: [BuildinTemplateSliverList()]),
       floatingActionButton: FloatingActionButton(
+        child: Icon(Icons.new_label_outlined),
         onPressed: () {
           context.push(builder: (context) => CommandListHome());
         },

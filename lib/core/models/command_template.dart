@@ -1,5 +1,17 @@
 import 'package:media_editor/core/models/ffcommand.dart';
 
+class CommandTemplateGroup {
+  final String title;
+  final String description;
+  final List<CommandTemplate> templates;
+
+  const CommandTemplateGroup({
+    required this.title,
+    required this.description,
+    required this.templates,
+  });
+}
+
 class CommandTemplate {
   final String title;
   final List<FFCommand> commands;
