@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:media_editor/core/utils/app_util.dart';
+import 'package:media_editor/keys.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/buildin/buildin_templates.dart';
 import 'package:media_editor/ui/components/t_text.dart';
 import 'package:media_editor/ui/index.dart';
@@ -23,9 +25,13 @@ class BuildinTemplateLangSwitcher extends StatelessWidget {
             } else {
               buildinTemplateLangNotifier.value = .english;
             }
+            AppUtil.instance.config.putAndWriteAll(
+              buildinTemplateLangKey,
+              buildinTemplateLangNotifier.value.name,
+            );
           },
         );
-      }
+      },
     );
   }
 }

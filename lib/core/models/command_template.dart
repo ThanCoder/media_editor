@@ -1,3 +1,4 @@
+import 'package:dart_core_extensions/dart_core_extensions.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
 
 class CommandTemplateGroup {
@@ -5,7 +6,7 @@ class CommandTemplateGroup {
   final String description;
   final List<CommandTemplate> templates;
 
-  const CommandTemplateGroup({
+  const new({
     required this.title,
     required this.description,
     required this.templates,
@@ -33,8 +34,13 @@ class CommandTemplateGroup {
 class CommandTemplate {
   final String title;
   final List<FFCommand> commands;
+  final bool autoAddInOrOutCommands;
 
-  const CommandTemplate({required this.title, required this.commands});
+  const new({
+    required this.title,
+    required this.commands,
+    this.autoAddInOrOutCommands = true,
+  });
 
   CommandTemplate copyWith({String? title, List<FFCommand>? commands}) {
     return CommandTemplate(
@@ -47,6 +53,7 @@ class CommandTemplate {
     return {
       'title': title,
       'commands': commands.map((x) => x.toJson()).toList(),
+      'autoAddInOrOutCommands': autoAddInOrOutCommands,
     };
   }
 
@@ -56,6 +63,9 @@ class CommandTemplate {
       commands: List<FFCommand>.from(
         json['commands']?.map((x) => FFCommand.fromJson(x)),
       ),
+      autoAddInOrOutCommands: json.getBool([
+        'autoAddInOrOutCommands',
+      ], def: true),
     );
   }
 }

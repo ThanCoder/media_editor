@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:media_editor/ui/dialog/prompt_alert_dialog.dart';
 
 extension BuildContextX on BuildContext {
   void pop<T extends Object?>([T? result]) {
@@ -38,4 +39,7 @@ extension BuildContextX on BuildContext {
   ColorScheme get colorScheme => Theme.of(this).colorScheme;
 
   TextTheme get textTheme => TextTheme.of(this);
+
+  Future<void> showPromptAlert({required PromptAlertDialogProps props}) =>
+      showPromptAlertDialog(this, props: props);
 }

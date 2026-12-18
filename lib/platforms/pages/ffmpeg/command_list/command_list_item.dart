@@ -6,11 +6,13 @@ class CommandListItem extends StatefulWidget {
     super.key,
     required this.item,
     required this.actions,
+    required this.onEdit,
     required this.onRemove,
   });
 
   final FFCommand item;
   final List<Widget> actions;
+  final VoidCallback onEdit;
   final VoidCallback onRemove;
 
   @override
@@ -62,6 +64,22 @@ class _CommandListItemState extends State<CommandListItem> {
                       ),
                     ),
                     ...widget.actions,
+                    IconButton(
+                      tooltip: 'Edit command',
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      padding: EdgeInsets.zero,
+                      onPressed: widget.onEdit,
+                      icon: Icon(
+                        Icons.edit_document,
+                        color: scheme.secondary,
+                        size: 19,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
                     IconButton(
                       tooltip: 'Remove command',
                       visualDensity: VisualDensity.compact,

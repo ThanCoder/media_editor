@@ -56,7 +56,10 @@ class _CommandExecHomeState extends State<CommandExecHome> {
     _isErrLog = false;
     _loadingStream.add(_isLoading);
 
-    final args = widget.commands.expand((e) => e.toArgs).toList();
+    final args = widget.commands
+        .expand((e) => e.toArgs)
+        .where((e) => e.isNotEmpty)
+        .toList();
     _result.add(args.join(' '));
     _resultStream.add(_result);
 

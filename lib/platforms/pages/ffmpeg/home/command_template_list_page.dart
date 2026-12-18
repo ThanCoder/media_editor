@@ -7,11 +7,11 @@ class CommandTemplateListPage extends StatelessWidget {
   const CommandTemplateListPage({
     super.key,
     required this.title,
-    required this.templates,
+    required this.group,
   });
 
   final String title;
-  final List<CommandTemplate> templates;
+  final CommandTemplateGroup group;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class CommandTemplateListPage extends StatelessWidget {
                 borderRadius: .circular(20),
               ),
               child: Text(
-                '${templates.length}',
+                '${group.templates.length}',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: .bold,
@@ -42,14 +42,18 @@ class CommandTemplateListPage extends StatelessWidget {
       body: ListView.separated(
         separatorBuilder: (context, index) => SizedBox(height: 8),
         padding: const EdgeInsets.all(12),
-        itemCount: templates.length,
+        itemCount: group.templates.length,
         itemBuilder: (context, index) {
-          final template = templates[index];
+          final template = group.templates[index];
           String subtitle = 'Commands: ${template.commands.length}';
           if (template.commands.isNotEmpty) {
-            final cmd = template.commands.first;
-            // subtitle = cmd.desc;
-            subtitle = '${cmd.args}\n${cmd.desc}';
+            if (template.commands.length > 1) {
+              subtitle = template.commands.map((e) => e.args).join('\n');
+            } else {
+              final cmd = template.commands.first;
+              // subtitle = cmd.desc;
+              subtitle = '${cmd.args}\n${cmd.desc}';
+            }
           }
 
           return ListTile(
@@ -67,7 +71,10 @@ class CommandTemplateListPage extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () {
               context.push(
-                builder: (context) => CommandListHome(template: template),
+                builder: (context) => CommandListHome(
+                  template: template,
+                  autoAddInputAndOutputCommand: template.autoAddInOrOutCommands,
+                ),
               );
             },
           );

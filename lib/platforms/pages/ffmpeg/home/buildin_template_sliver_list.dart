@@ -93,10 +93,8 @@ class _BuildinTemplateSliverListState extends State<BuildinTemplateSliverList> {
       child: InkWell(
         onTap: () {
           context.push(
-            builder: (context) => CommandTemplateListPage(
-              title: group.title,
-              templates: group.templates,
-            ),
+            builder: (context) =>
+                CommandTemplateListPage(title: group.title, group: group),
           );
         },
         child: Padding(

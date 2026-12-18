@@ -1,4 +1,5 @@
 import 'package:dart_core_extensions/dart_core_extensions.dart';
+import 'package:ffmpeg_bin/ffmpeg_bin.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_editor/core/models/command_template.dart';
 import 'package:media_editor/core/models/ffcommand.dart';
@@ -7,9 +8,11 @@ import 'package:media_editor/platforms/pages/ffmpeg/command_exec_home.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/bookmark/command_bookmark_drawer.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/command_list_item.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/command_list/commands_template_list.dart';
+import 'package:media_editor/platforms/pages/ffmpeg/command_list/file_info_message_sheet.dart';
 import 'package:media_editor/platforms/pages/ffmpeg/home/recent_template_controller.dart';
 import 'package:media_editor/ui/components/t_text.dart';
 import 'package:media_editor/ui/index.dart';
+import 'package:yaml_writer/yaml_writer.dart';
 
 class CommandListHome extends StatefulWidget {
   const new({
@@ -30,9 +33,9 @@ class _CommandListHomeState extends State<CommandListHome> {
     super.initState();
     final tem = widget.template;
     if (tem != null) {
-      list.clear();
+      _commands.clear();
       if (widget.autoAddInputAndOutputCommand) {
-        list.add(
+        _commands.add(
           .input(
             title: 'Input Media File',
             source: '',
@@ -40,9 +43,9 @@ class _CommandListHomeState extends State<CommandListHome> {
           ),
         );
       }
-      list.addAll(tem.commands);
+      _commands.addAll(tem.commands);
       if (widget.autoAddInputAndOutputCommand) {
-        list.add(
+        _commands.add(
           .output(title: 'Ouput File', source: '', desc: 'Override Output'),
         );
       }
@@ -59,25 +62,26 @@ class _CommandListHomeState extends State<CommandListHome> {
   final _recentCon = RecentTemplateController.instance;
 
   void _setRecent() {
-    _recentCon.setRecent(.new(title: 'Recent Templates', commands: list));
+    _recentCon.setRecent(.new(title: 'Recent Templates', commands: _commands));
   }
 
-  final list = <FFCommand>[
+  final _commands = <FFCommand>[
     .input(title: 'Input Media File', source: '', desc: 'Input Media File'),
     .output(title: 'Ouput File', source: '', desc: 'Override Output'),
   ];
   bool get _canRun {
-    if (list.isEmpty) return false;
+    if (_commands.isEmpty) return false;
 
-    bool foundInput = (list.first.isInput && list.first.source.isNotEmpty);
+    bool foundInput =
+        (_commands.first.isInput && _commands.first.source.isNotEmpty);
     // bool foundOutput = (list.last.isOutput && list.last.source.isNotEmpty);
     return foundInput;
   }
 
   String get _inputName {
-    if (list.isNotEmpty) {
-      if (list.first.isInput && list.first.source.isNotEmpty) {
-        return list.first.source.getName(withExt: false);
+    if (_commands.isNotEmpty) {
+      if (_commands.first.isInput && _commands.first.source.isNotEmpty) {
+        return _commands.first.source.getName(withExt: false);
       }
     }
     return 'name.m4a';
@@ -93,18 +97,30 @@ class _CommandListHomeState extends State<CommandListHome> {
       _chooseOutputFile(index, item);
       return;
     }
+    // is custom command
     if (item.isCustom) {
+      final source = item.source.emptyOr(item.args);
       final command = await showPromptAlertDialog(
         context,
-        item.args,
-        maxLines: null,
-        title: 'Custom Command',
-        confirmText: 'Update Command',
-        closeText: 'Cancel',
+        props: .new(
+          promptText: source,
+          maxLines: null,
+          title: 'Custom Commands',
+          confirmText: 'Update Commands',
+          closeText: 'Cancel',
+          barrierDismissible: false,
+          // onChanged: (controller, text) {
+          //   if (text.isEmpty) return;
+          //   controller.text = text.replaceAll('\\', '');
+          // },
+        ),
       );
       if (!mounted) return;
       if (command == null) return;
-      list[index] = item.copyWith(args: command.replaceAll('\n', '').trim());
+      _commands[index] = item.copyWith(
+        args: command.trim().replaceAll('\n', ''),
+        source: command,
+      );
       setState(() {});
       return;
     }
@@ -114,7 +130,7 @@ class _CommandListHomeState extends State<CommandListHome> {
     final path = await PlatformUtil.instance.pickVideoFile(context);
     if (path == null) return;
     if (!mounted) return;
-    list[index] = item.copyWith(args: '-i', source: path);
+    _commands[index] = item.copyWith(args: '-i', source: path);
     setState(() {});
   }
 
@@ -122,48 +138,64 @@ class _CommandListHomeState extends State<CommandListHome> {
     final path = await PlatformUtil.instance.pickAudioFile(context);
     if (path == null) return;
     if (!mounted) return;
-    list[index] = item.copyWith(args: '-i', source: path);
+    _commands[index] = item.copyWith(args: '-i', source: path);
     setState(() {});
+  }
+
+  void _showFileInfo(FFCommand item) async {
+    final res = await FFmpegBin.instance.ffprobe.getInfoMap(item.source);
+    if (!mounted) return;
+    res.onResult(
+      onErr: (err) {
+        showErrorDialog(context, err);
+      },
+      onOk: (val) {
+        final text = YamlWriter().write(val);
+        FileInfoMessageSheet.show(context, text);
+      },
+    );
   }
 
   void _chooseOutputFile(int index, FFCommand item) async {
     final sourceName = item.source.getName();
     final name = await showPromptAlertDialog(
       context,
-      title: 'Output Name',
-      maxLines: null,
-      sourceName.emptyOr(_inputName),
-      confirmText: 'Change',
+      props: .new(
+        promptText: sourceName.emptyOr(_inputName),
+        title: 'Output Name',
+        maxLines: null,
+        confirmText: 'Change',
+      ),
     );
     if (name == null) return;
     final outpath = await PlatformUtil.instance.getOutPath(
       name.replaceAll('\n', '').trim(),
     );
     if (!mounted) return;
-    list[index] = item.copyWith(source: outpath, args: '-y');
+    _commands[index] = item.copyWith(source: outpath, args: '-y');
     setState(() {});
   }
 
   void _onCommandChoosed(FFCommand command) {
-    final foundInputIndex = list.indexWhere((e) => e.isInput);
-    final foundOuputIndex = list.indexWhere((e) => e.isOutput);
+    final foundInputIndex = _commands.indexWhere((e) => e.isInput);
+    final foundOuputIndex = _commands.indexWhere((e) => e.isOutput);
     // input
     if (command.isInput) {
       if (foundInputIndex != -1) {
-        list.insert(foundInputIndex + 1, command);
+        _commands.insert(foundInputIndex + 1, command);
       } else {
-        list.insert(0, command);
+        _commands.insert(0, command);
       }
       setState(() {});
       return;
     }
     // custom
     if (command.isCustom && foundOuputIndex > 0) {
-      list.insert(foundOuputIndex, command);
+      _commands.insert(foundOuputIndex, command);
       setState(() {});
       return;
     }
-    list.add(command);
+    _commands.add(command);
     setState(() {});
     return;
   }
@@ -171,14 +203,31 @@ class _CommandListHomeState extends State<CommandListHome> {
   void _showCustomCommand() async {
     final command = await showPromptAlertDialog(
       context,
-      '-h',
-      maxLines: null,
-      title: 'Custom Commands',
-      confirmText: 'Exec Commands',
-      closeText: 'Cancel',
+      props: .new(
+        promptText: '-h',
+        maxLines: null,
+        title: 'Custom Commands',
+        confirmText: 'Exec Commands',
+        closeText: 'Cancel',
+      ),
     );
     if (command == null) return;
     _runCommands([.custom(args: command, title: 'Untitled')]);
+  }
+
+  void _showAllCommands() {
+    final promptText = _commands
+        .expand((e) => e.toArgs)
+        .where((e) => e.isNotEmpty)
+        .toList();
+    showPromptAlertDialog(
+      context,
+      props: .new(
+        promptText: promptText.join(','),
+        confirmText: 'Ok',
+        title: 'All Commands',
+      ),
+    );
   }
 
   final _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -215,7 +264,7 @@ class _CommandListHomeState extends State<CommandListHome> {
           floatingActionButton: !_canRun
               ? null
               : FloatingActionButton(
-                  onPressed: () => _runCommands(list),
+                  onPressed: () => _runCommands(_commands),
                   child: Icon(Icons.play_arrow_outlined),
                 ),
         );
@@ -229,9 +278,14 @@ class _CommandListHomeState extends State<CommandListHome> {
         widget.template != null ? widget.template!.title : 'Media Editor',
       ),
       actions: [
-        if (list.isNotEmpty && _canRun)
+        IconButton.filledTonal(
+          onPressed: _showAllCommands,
+          icon: Icon(Icons.document_scanner_outlined),
+        ),
+        SizedBox(width: 10),
+        if (_commands.isNotEmpty && _canRun)
           IconButton.filledTonal(
-            onPressed: () => _runCommands(list),
+            onPressed: () => _runCommands(_commands),
             icon: Icon(Icons.play_arrow_outlined),
           ),
         SizedBox(width: 10),
@@ -287,7 +341,7 @@ class _CommandListHomeState extends State<CommandListHome> {
   }
 
   Widget _listWidget() {
-    if (list.isEmpty) {
+    if (_commands.isEmpty) {
       return SliverFillRemaining(
         child: Center(
           child: Container(
@@ -302,10 +356,10 @@ class _CommandListHomeState extends State<CommandListHome> {
       );
     }
     return SliverReorderableList(
-      itemCount: list.length,
+      itemCount: _commands.length,
       onReorderItem: (oldIndex, newIndex) {},
       itemBuilder: (context, index) {
-        final item = list[index];
+        final item = _commands[index];
         return _listItem(item, index, context);
       },
     );
@@ -326,27 +380,30 @@ class _CommandListHomeState extends State<CommandListHome> {
   }
 
   Widget _commandItem(FFCommand item, int index) {
-    return GestureDetector(
-      onTap: () => _onItemClicked(index, item),
-      child: CommandListItem(
-        item: item,
-        onRemove: () {
-          list.removeAt(index);
-          setState(() {});
-        },
-        actions: [
-          if (item.isInput)
-            IconButton(
-              onPressed: () => _chooseVideoFile(index, item),
-              icon: Icon(Icons.video_file_outlined),
-            ),
-          if (item.isInput)
-            IconButton(
-              onPressed: () => _chooseAudioFile(index, item),
-              icon: Icon(Icons.audio_file_outlined),
-            ),
-        ],
-      ),
+    return CommandListItem(
+      item: item,
+      onEdit: () => _onItemClicked(index, item),
+      onRemove: () {
+        _commands.removeAt(index);
+        setState(() {});
+      },
+      actions: [
+        if (item.isInput && item.source.isNotEmpty)
+          IconButton(
+            onPressed: () => _showFileInfo(item),
+            icon: Icon(Icons.info_outline_rounded),
+          ),
+        if (item.isInput)
+          IconButton(
+            onPressed: () => _chooseVideoFile(index, item),
+            icon: Icon(Icons.video_file_outlined),
+          ),
+        if (item.isInput)
+          IconButton(
+            onPressed: () => _chooseAudioFile(index, item),
+            icon: Icon(Icons.audio_file_outlined),
+          ),
+      ],
     );
   }
 }
